@@ -21,19 +21,21 @@ static class ParameterModelBuilder
         var diagnostics = new List<DiagnosticModel>();
 
         var paramsElementType = GetParamsElementType(parameterSymbol);
+        var repeatedElementType = paramsElementType is null ? GetRepeatedElementType(parameterSymbol.Type) : null;
         var type = parameterSymbol.Type.GetFullyQualifiedName();
         var isFlag = type == "System.Boolean";
         var name = isFlag
             ? StringUtils.ToKebabCase(parameterSymbol.Name)
             : parameterSymbol.Name;
         var alias = (Option<string>)None;
-        var isRequired = !parameterSymbol.HasExplicitDefaultValue;
+        // A repeated option is never positional: given no times, it is its default, or else empty
+        var isRequired = !parameterSymbol.HasExplicitDefaultValue && repeatedElementType is null;
         var defaultValue =
             parameterSymbol.HasExplicitDefaultValue
             ? SourceValueUtils.SourceValue(parameterSymbol.ExplicitDefaultValue, parameterSymbol.Type)
             : null;
         var helpDefaultValue =
-            parameterSymbol.HasExplicitDefaultValue
+            parameterSymbol.HasExplicitDefaultValue && repeatedElementType is null
                 ? GetHelpDefaultValue(parameterSymbol)
                 : null;
         var xmlComment = methodXmlComments.FlatMap(x => x[parameterSymbol.Name]);
@@ -84,7 +86,7 @@ static class ParameterModelBuilder
         }
 
         return TypeModelBuilder
-            .GetTypeModel(paramsElementType ?? parameterSymbol.Type)
+            .GetTypeModel(paramsElementType ?? repeatedElementType ?? parameterSymbol.Type)
             .FlatMap(parameterType =>
                 new ResultWithDiagnostics<ParameterModel>(
                     new ParameterModel(
@@ -105,7 +107,12 @@ static class ParameterModelBuilder
                             : parameterSymbol.Type is IArrayTypeSymbol
                                 ? ParamsKind.Array
                                 : ParamsKind.Collection,
-                        ParamsTypeName: parameterSymbol.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+                        ParamsTypeName: parameterSymbol.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                        Repeated: repeatedElementType is null
+                            ? ParamsKind.None
+                            : parameterSymbol.Type is IArrayTypeSymbol
+                                ? ParamsKind.Array
+                                : ParamsKind.Collection
                     ),
                     diagnostics
                 )
@@ -129,6 +136,28 @@ static class ParameterModelBuilder
             _ => null
         };
     }
+
+    // The collection types a repeated option may have: a one-dimensional array, or a List<T> or one of the interfaces
+    // it implements, each of which a collection expression can make
+    private static readonly SpecialType[] repeatedInterfaces =
+    [
+        SpecialType.System_Collections_Generic_IEnumerable_T,
+        SpecialType.System_Collections_Generic_IReadOnlyCollection_T,
+        SpecialType.System_Collections_Generic_IReadOnlyList_T,
+        SpecialType.System_Collections_Generic_ICollection_T,
+        SpecialType.System_Collections_Generic_IList_T
+    ];
+
+    private static ITypeSymbol? GetRepeatedElementType(ITypeSymbol type) =>
+        type switch
+        {
+            IArrayTypeSymbol { Rank: 1 } array => array.ElementType,
+            INamedTypeSymbol { IsGenericType: true, TypeArguments.Length: 1 } named
+                when repeatedInterfaces.Contains(named.OriginalDefinition.SpecialType)
+                    || named.OriginalDefinition.ToDisplayString() == "System.Collections.Generic.List<T>" =>
+                named.TypeArguments[0],
+            _ => null
+        };
 
     private static ITypeSymbol? GetEnumerableOfTElementType(INamedTypeSymbol type) =>
         new[] { type }

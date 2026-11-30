@@ -282,15 +282,25 @@ static class CommandTreeBuilder
                 }
             }
 
+            // A repeated option given no times is its declared default, or else an empty collection
+            var defaultValue = param.Repeated switch
+            {
+                ParamsKind.Array => param.DefaultValue | $"new {parameterType.FullyQualifiedTypeName}[0]",
+                ParamsKind.Collection => param.DefaultValue | "[]",
+                _ => param.DefaultValue | $"default({parameterType.FullyQualifiedTypeName})"
+            };
+
             return new CommandParameter.Option(
                 name: name,
                 alias: alias,
                 type: parameterType,
-                defaultValue: param.DefaultValue | $"default({parameterType.FullyQualifiedTypeName})",
+                defaultValue: defaultValue,
                 helpDefaultValue: param.HelpDefaultValue,
                 description: description | param.Type.Name,
                 sourceName: param.SourceName,
-                isFlag: param.IsFlag);
+                isFlag: param.IsFlag,
+                repeated: param.Repeated,
+                repeatedTypeName: param.ParamsTypeName);
         }
     }
 

@@ -16,7 +16,10 @@ internal record ParameterModel(
     Option<Location> NameLocation,
     Option<Location> AliasLocation,
     ParamsKind Params = ParamsKind.None,
-    string ParamsTypeName = "");
+    // The declared collection type of a params parameter or a repeated option
+    string ParamsTypeName = "",
+    // A collection parameter that isn't params: an option that may be given any number of times
+    ParamsKind Repeated = ParamsKind.None);
 
 internal enum ParamsKind
 {

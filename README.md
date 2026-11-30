@@ -43,7 +43,22 @@ echo p -- -a --b  ->  prefix = "p", words = ["-a", "--b"]
 
 `params` arrays work with any language version. With C# 13 or later, params collections such as `params IEnumerable<T>`, `params List<T>` and `params ReadOnlySpan<T>` are supported too.
 
-Collection parameters that aren't `params` (e.g. `string[] words`) are not supported.
+## Repeated options
+
+A collection parameter that isn't `params` is an option that may be given any number of times. It takes the value of each, in order, converting each one using the usual rules. Given no times, it is its default value, if it has one, or else empty.
+
+```cs
+[Consolo]
+public static void Tag(string name, [Consolo("tag", Alias = "t")] string[] tags) { }
+// tag n --tag a -t b --tag=c  ->  tags = ["a", "b", "c"]
+// tag n                       ->  tags = []
+
+[Consolo]
+public static void Allow(string[]? dir = null) { }
+// allow  ->  dir = null
+```
+
+Its help says it may be given more than once. Arrays work with any language version. With C# 12 or later, `List<T>`, `IEnumerable<T>`, `IReadOnlyCollection<T>`, `IReadOnlyList<T>`, `ICollection<T>` and `IList<T>` are supported too. Other collection types, such as `HashSet<T>`, are not.
 
 ## File-based apps
 
