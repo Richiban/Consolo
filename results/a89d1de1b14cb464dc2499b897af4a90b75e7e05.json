@@ -1,0 +1,50 @@
+{
+  "benchmarks": {
+    "Generated64ArgumentMaskBoundary": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 3338.57
+    },
+    "Generated65ArgumentMaskFallback": {
+      "allocated_bytes": 96.0,
+      "mean_ns": 3665.2
+    },
+    "GeneratedFlags": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 116.01
+    },
+    "GeneratedInvalidInput": {
+      "allocated_bytes": 168.0,
+      "mean_ns": 245.93
+    },
+    "GeneratedMultipleParameters": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 81.79
+    },
+    "GeneratedOptionAlias": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 71.6
+    },
+    "GeneratedOptionColonValue": {
+      "allocated_bytes": 32.0,
+      "mean_ns": 65.71
+    },
+    "GeneratedOptionEqualsValue": {
+      "allocated_bytes": 32.0,
+      "mean_ns": 65.03
+    },
+    "GeneratedOptionsAbsent": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 41.92
+    },
+    "GeneratedOptionsPresent": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 70.36
+    },
+    "GeneratedSimplePositional": {
+      "allocated_bytes": 0.0,
+      "mean_ns": 38.09
+    }
+  },
+  "captured_utc": "2026-11-30T23:31:47.203542+00:00",
+  "commit": "a89d1de1b14cb464dc2499b897af4a90b75e7e05"
+}
