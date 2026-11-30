@@ -363,16 +363,17 @@ internal class ParamsParameterTests : GeneratorTests
     }
 
     [Test]
-    public void NonParamsArrayIsUnsupported()
+    public void NonParamsCollectionOtherThanAnArrayOrListIsUnsupported()
     {
         const string source =
             """
+            using System.Collections.Generic;
             using Consolo;
 
             public static class Commands
             {
                 [Consolo]
-                public static void Echo(string[] words) { }
+                public static void Echo(HashSet<string> words) { }
             }
             """;
 

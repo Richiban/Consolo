@@ -591,6 +591,23 @@ namespace Consolo.TestSource.g
             return 0;
         }
 
+        // Gathers the value of every use of a repeated option, in order. Returns true if one has no value
+        static bool MatchAllOptions<T>(string[] args, string optionName, string optionAlias, List<T> values, Func<string, T> mapper, ref UnclaimedArgs unclaimedArgs)
+        {
+            while (true)
+            {
+                var value = default(T);
+                var found = MatchNextOption(args, optionName, optionAlias, ref value, mapper, ref unclaimedArgs);
+
+                if (found != 1)
+                {
+                    return found == 2;
+                }
+
+                values.Add(value);
+            }
+        }
+
         static bool IsOptionName(string optionName, string optionAlias, string arg, int nameLength)
         {
             return (optionName.Length == nameLength && string.CompareOrdinal(arg, 0, optionName, 0, nameLength) == 0)

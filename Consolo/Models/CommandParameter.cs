@@ -43,8 +43,15 @@ abstract class CommandParameter
             Option<string> alias,
             string description,
             string sourceName,
-            bool isFlag) : CommandParameter
+            bool isFlag,
+            ParamsKind repeated = ParamsKind.None,
+            string repeatedTypeName = "") : CommandParameter
     {
+        // A repeated option's values are gathered into a List<T>, then passed as its declared collection type
+        public ParamsKind Repeated { get; } = repeated;
+        // The declared collection type, e.g. string[] or global::System.Collections.Generic.List<int>
+        public string RepeatedTypeName { get; } = repeatedTypeName;
+        public bool IsRepeated => Repeated != ParamsKind.None;
         public override Option<string> Name { get; } = name;
         public override ParameterType Type { get; } = type;
         public override Option<string> Description { get; } = description;

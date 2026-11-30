@@ -218,6 +218,17 @@ internal class ProgramClassFileGenerator(
                     _codeBuilder.AppendLine($"{p.ParamsTypeName} {p.SourceName}Argument = [.. {p.SourceName}];");
                 }
 
+                // A repeated option given no times keeps its default; an array is made with ToArray(), so it still
+                // compiles on language versions without collection expressions
+                foreach (var o in method.Options.Where(o => o.IsRepeated))
+                {
+                    _codeBuilder.AppendLine($"{o.RepeatedTypeName} {o.SourceName}Argument = {o.DefaultValue};");
+                    _codeBuilder.AppendLine(
+                        o.Repeated == ParamsKind.Array
+                            ? $"if ({o.SourceName}.Count > 0) {o.SourceName}Argument = {o.SourceName}.ToArray();"
+                            : $"if ({o.SourceName}.Count > 0) {o.SourceName}Argument = [.. {o.SourceName}];");
+                }
+
                 var argString = String.Join(", ", method.Parameters.Select(GetArgumentExpression));
 
                 var call = $"{method.FullyQualifiedName}({argString})";
@@ -254,6 +265,7 @@ internal class ProgramClassFileGenerator(
         {
             CommandParameter.Positional { Params: ParamsKind.Array } p => $"{p.SourceName}.ToArray()",
             CommandParameter.Positional { Params: ParamsKind.Collection } p => $"{p.SourceName}Argument",
+            CommandParameter.Option { IsRepeated: true } p => $"{p.SourceName}Argument",
             var p => p.SourceName
         };
 
@@ -270,10 +282,24 @@ internal class ProgramClassFileGenerator(
                 }
                 ))
         {
-            _codeBuilder.AppendLine($"var {p.SourceName} = {p.DefaultValue};");
+            _codeBuilder.AppendLine(
+                p is CommandParameter.Option { IsRepeated: true }
+                    ? $"var {p.SourceName} = new global::System.Collections.Generic.List<{p.FullyQualifiedTypeName}>();"
+                    : $"var {p.SourceName} = {p.DefaultValue};");
 
             switch (p)
             {
+                case CommandParameter.Option { IsRepeated: true } option:
+                    {
+                        _codeBuilder.AppendLine(
+                            $"if (MatchAllOptions(args, {GetMatcherNameArguments(option)}, {option.SourceName}, s => {ConvertParameter(option.Type, "s")}, ref unclaimedArgs))");
+                        using (_codeBuilder.IndentBraces())
+                        {
+                            WriteError($"Missing value for option '--{option.Name}'");
+                            _codeBuilder.AppendLine("processingError = true;");
+                        }
+                        break;
+                    }
                 case CommandParameter.Option { IsFlag: true } flag:
                     {
                         _codeBuilder.AppendLine(
@@ -379,9 +405,12 @@ internal class ProgramClassFileGenerator(
             : parameter.Description | "";
 
     private string GetOptionDescription(CommandParameter.Option parameter) =>
-        parameter.HelpDefaultValue.IsSome(out var defaultValue)
-            ? $"{parameter.Description | ""} (default: {defaultValue})"
-            : parameter.Description | "";
+        parameter switch
+        {
+            { IsRepeated: true } => $"{parameter.Description | ""} (may be given more than once)",
+            _ when parameter.HelpDefaultValue.IsSome(out var defaultValue) => $"{parameter.Description | ""} (default: {defaultValue})",
+            _ => parameter.Description | ""
+        };
 
     private string[] GetNamesForOption(CommandParameter.Option option) =>
         (option.Name, option.Alias) switch
@@ -624,6 +653,23 @@ internal class ProgramClassFileGenerator(
                         }
 
                         return 0;
+                    }
+
+                    // Gathers the value of every use of a repeated option, in order. Returns true if one has no value
+                    static bool MatchAllOptions<T>(string[] args, string optionName, string optionAlias, List<T> values, Func<string, T> mapper, ref UnclaimedArgs unclaimedArgs)
+                    {
+                        while (true)
+                        {
+                            var value = default(T);
+                            var found = MatchNextOption(args, optionName, optionAlias, ref value, mapper, ref unclaimedArgs);
+
+                            if (found != 1)
+                            {
+                                return found == 2;
+                            }
+
+                            values.Add(value);
+                        }
                     }
 
                     static bool IsOptionName(string optionName, string optionAlias, string arg, int nameLength)
