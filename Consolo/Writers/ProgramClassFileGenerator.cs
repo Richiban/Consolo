@@ -59,9 +59,6 @@ internal class ProgramClassFileGenerator(
                 using var _3 = _codeBuilder.IndentBraces();
 
                 _codeBuilder.AppendLine("var exitCode = 0;");
-                _codeBuilder.AppendLine("var consoleColor = Console.ForegroundColor;");
-                _codeBuilder.AppendLine("var helpTextColor = ConsoleColor.Green;");
-                _codeBuilder.AppendLine("var commandNameColor = ConsoleColor.Yellow;");
 
                 _codeBuilder.AppendLine();
                 _codeBuilder.AppendLine("// Commands marked * have an associated method");
@@ -433,9 +430,7 @@ internal class ProgramClassFileGenerator(
     private void WriteError(string errorMessage)
     {
         _codeBuilder.AppendLine("exitCode = 1;");
-        _codeBuilder.AppendLine($"Console.ForegroundColor = ConsoleColor.Red;");
-        _codeBuilder.AppendLine($"Console.Error.WriteLine($\"{errorMessage}\");");
-        _codeBuilder.AppendLine($"Console.ForegroundColor = consoleColor;");
+        _codeBuilder.AppendLine($"WriteErrorLine($\"{errorMessage}\");");
     }
     
     private void WriteVersionMethod()
@@ -677,6 +672,14 @@ internal class ProgramClassFileGenerator(
                         return (optionName.Length == nameLength && string.CompareOrdinal(arg, 0, optionName, 0, nameLength) == 0)
                             || (optionAlias.Length > 0 && optionAlias.Length == nameLength && string.CompareOrdinal(arg, 0, optionAlias, 0, nameLength) == 0);
                     }
+
+                    static void WriteErrorLine(string message)
+                    {
+                        var consoleColor = Console.ForegroundColor;
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        Console.Error.WriteLine(message);
+                        Console.ForegroundColor = consoleColor;
+                    }
                     
                     #pragma warning restore CS8321
             """);
@@ -686,6 +689,19 @@ internal class ProgramClassFileGenerator(
         ImmutableArray<string> path,
         CommandTree command)
     {
+        using var _ = _codeBuilder.IndentBraces();
+
+        var usesColor =
+            command is SubCommand
+            || (command.Description.HasValue && command.Method.IsNone)
+            || command.Method.IsSome(out var _)
+            || command.SubCommands.Any(c => c.ShowInHelp);
+
+        if (usesColor)
+        {
+            _codeBuilder.AppendLine("var consoleColor = Console.ForegroundColor;");
+        }
+
         _codeBuilder.AppendLines(
             $"Console.WriteLine(\"{applicationName}\");"
         );
@@ -694,7 +710,7 @@ internal class ProgramClassFileGenerator(
         {
             _codeBuilder.AppendLines(
                 $"Console.WriteLine();",
-                "Console.ForegroundColor = commandNameColor;",
+                "Console.ForegroundColor = ConsoleColor.Yellow;",
                 $"Console.WriteLine(\"{s.CommandName}\");",
                 "Console.ForegroundColor = consoleColor;"
             );
@@ -702,7 +718,7 @@ internal class ProgramClassFileGenerator(
 
         if (command.Description.HasValue && command.Method.IsNone)
         {
-            _codeBuilder.AppendLine("Console.ForegroundColor = helpTextColor;");
+            _codeBuilder.AppendLine("Console.ForegroundColor = ConsoleColor.Green;");
 
             _codeBuilder.AppendLines(
                 $"Console.WriteLine(\"    {command.Description.Trim()}\");"
@@ -717,7 +733,7 @@ internal class ProgramClassFileGenerator(
 
         if (command.Method.IsSome(out var method))
         {
-            _codeBuilder.AppendLine("Console.ForegroundColor = helpTextColor;");
+            _codeBuilder.AppendLine("Console.ForegroundColor = ConsoleColor.Green;");
 
             if (method.Description.IsSome(out var methodDescription))
             {
@@ -754,7 +770,7 @@ internal class ProgramClassFileGenerator(
                 {
                     _codeBuilder.AppendLines(
                         $"Console.Write(\"    {helpName.PadRight(longestParameter)}  \");",
-                        "Console.ForegroundColor = helpTextColor;",
+                        "Console.ForegroundColor = ConsoleColor.Green;",
                         $"Console.WriteLine(\"{description}\");"
                     );
 
@@ -782,7 +798,7 @@ internal class ProgramClassFileGenerator(
                 {
                     _codeBuilder.AppendLines(
                         $"Console.Write(\"    {helpName.PadRight(longestParameter)}  \");",
-                        "Console.ForegroundColor = helpTextColor;",
+                        "Console.ForegroundColor = ConsoleColor.Green;",
                         $"Console.WriteLine(\"{SourceValueUtils.EscapeCSharpString(description)}\");"
                     );
 
@@ -839,7 +855,7 @@ internal class ProgramClassFileGenerator(
                     $"Console.Write(\"    {column1.PadRight(firstColumnLength)}\");"
                 );
 
-                _codeBuilder.AppendLine("Console.ForegroundColor = helpTextColor;");
+                _codeBuilder.AppendLine("Console.ForegroundColor = ConsoleColor.Green;");
                 _codeBuilder.AppendLine($"Console.WriteLine(\"  {column2.Trim()}\");");
                 _codeBuilder.AppendLine("Console.ForegroundColor = consoleColor;");
             }

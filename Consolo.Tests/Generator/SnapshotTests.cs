@@ -716,4 +716,39 @@ internal class SnapshotTests : GeneratorTests
 
         programText.ShouldMatchSnapshot();
     }
+
+    [Test]
+    public void ConsoleColorSetupIsDeferredUntilHelpOrErrorPaths()
+    {
+        var source =
+            """
+            using Consolo;
+
+            namespace TestSamples;
+
+            public static class TestClass
+            {
+                [Consolo]
+                public static void Quiet()
+                {
+                }
+            }
+            """;
+
+        var (compilation, diagnostics) = RunGenerator(source);
+
+        diagnostics.WarningsAndErrors().ShouldBeEmpty();
+        compilation.GetDiagnostics()
+            .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            .ShouldBeEmpty();
+
+        var programText = GetProgramSyntaxTree(compilation).GetText().ToString();
+        var dispatchIndex = programText.IndexOf("TestSamples.TestClass.Quiet();", StringComparison.Ordinal);
+        var firstColorReadIndex = programText.IndexOf("Console.ForegroundColor", StringComparison.Ordinal);
+
+        dispatchIndex.ShouldBeGreaterThan(0);
+        firstColorReadIndex.ShouldBeGreaterThan(dispatchIndex);
+        programText.ShouldNotContain("var helpTextColor");
+        programText.ShouldNotContain("var commandNameColor");
+    }
 }

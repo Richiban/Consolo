@@ -15,9 +15,6 @@ namespace Consolo.TestSource.g
         public static int Main(string[] args)
         {
             var exitCode = 0;
-            var consoleColor = Console.ForegroundColor;
-            var helpTextColor = ConsoleColor.Green;
-            var commandNameColor = ConsoleColor.Yellow;
 
             // Commands marked * have an associated method
             // {root} command
@@ -85,9 +82,7 @@ namespace Consolo.TestSource.g
                             if (unclaimedArgs.Any)
                             {
                                 exitCode = 1;
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.Error.WriteLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
-                                Console.ForegroundColor = consoleColor;
+                                WriteErrorLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
                                 processingError = true;
                             }
 
@@ -98,23 +93,26 @@ namespace Consolo.TestSource.g
                             }
                         }
 
-                        Console.WriteLine("Consolo.TestSource");
-                        Console.WriteLine();
-                        Console.ForegroundColor = commandNameColor;
-                        Console.WriteLine("table");
-                        Console.ForegroundColor = consoleColor;
-                        Console.ForegroundColor = helpTextColor;
-                        Console.WriteLine();
-                        Console.ForegroundColor = consoleColor;
-                        Console.WriteLine("Usage:");
-                        Console.WriteLine($"    fancy table [options]");
-                        Console.WriteLine();
-                        Console.WriteLine("Options:");
-                        Console.Write("    -?, -h, --help  ");
-                        Console.ForegroundColor = helpTextColor;
-                        Console.WriteLine("Show help and usage information");
-                        Console.ForegroundColor = consoleColor;
-                        Console.WriteLine();
+                        {
+                            var consoleColor = Console.ForegroundColor;
+                            Console.WriteLine("Consolo.TestSource");
+                            Console.WriteLine();
+                            Console.ForegroundColor = ConsoleColor.Yellow;
+                            Console.WriteLine("table");
+                            Console.ForegroundColor = consoleColor;
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine();
+                            Console.ForegroundColor = consoleColor;
+                            Console.WriteLine("Usage:");
+                            Console.WriteLine($"    fancy table [options]");
+                            Console.WriteLine();
+                            Console.WriteLine("Options:");
+                            Console.Write("    -?, -h, --help  ");
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine("Show help and usage information");
+                            Console.ForegroundColor = consoleColor;
+                            Console.WriteLine();
+                        }
                         return exitCode;
                     }
                     if (args.Length >= 2 && args[1] == "choice")
@@ -127,9 +125,7 @@ namespace Consolo.TestSource.g
                             if (unclaimedArgs.Any)
                             {
                                 exitCode = 1;
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.Error.WriteLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
-                                Console.ForegroundColor = consoleColor;
+                                WriteErrorLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
                                 processingError = true;
                             }
 
@@ -140,23 +136,26 @@ namespace Consolo.TestSource.g
                             }
                         }
 
-                        Console.WriteLine("Consolo.TestSource");
-                        Console.WriteLine();
-                        Console.ForegroundColor = commandNameColor;
-                        Console.WriteLine("choice");
-                        Console.ForegroundColor = consoleColor;
-                        Console.ForegroundColor = helpTextColor;
-                        Console.WriteLine();
-                        Console.ForegroundColor = consoleColor;
-                        Console.WriteLine("Usage:");
-                        Console.WriteLine($"    fancy choice [options]");
-                        Console.WriteLine();
-                        Console.WriteLine("Options:");
-                        Console.Write("    -?, -h, --help  ");
-                        Console.ForegroundColor = helpTextColor;
-                        Console.WriteLine("Show help and usage information");
-                        Console.ForegroundColor = consoleColor;
-                        Console.WriteLine();
+                        {
+                            var consoleColor = Console.ForegroundColor;
+                            Console.WriteLine("Consolo.TestSource");
+                            Console.WriteLine();
+                            Console.ForegroundColor = ConsoleColor.Yellow;
+                            Console.WriteLine("choice");
+                            Console.ForegroundColor = consoleColor;
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine();
+                            Console.ForegroundColor = consoleColor;
+                            Console.WriteLine("Usage:");
+                            Console.WriteLine($"    fancy choice [options]");
+                            Console.WriteLine();
+                            Console.WriteLine("Options:");
+                            Console.Write("    -?, -h, --help  ");
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine("Show help and usage information");
+                            Console.ForegroundColor = consoleColor;
+                            Console.WriteLine();
+                        }
                         return exitCode;
                     }
                     if (args.Length >= 2 && args[1] == "throw")
@@ -169,9 +168,7 @@ namespace Consolo.TestSource.g
                             if (unclaimedArgs.Any)
                             {
                                 exitCode = 1;
-                                Console.ForegroundColor = ConsoleColor.Red;
-                                Console.Error.WriteLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
-                                Console.ForegroundColor = consoleColor;
+                                WriteErrorLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
                                 processingError = true;
                             }
 
@@ -182,23 +179,26 @@ namespace Consolo.TestSource.g
                             }
                         }
 
-                        Console.WriteLine("Consolo.TestSource");
-                        Console.WriteLine();
-                        Console.ForegroundColor = commandNameColor;
-                        Console.WriteLine("throw");
-                        Console.ForegroundColor = consoleColor;
-                        Console.ForegroundColor = helpTextColor;
-                        Console.WriteLine();
-                        Console.ForegroundColor = consoleColor;
-                        Console.WriteLine("Usage:");
-                        Console.WriteLine($"    fancy throw [options]");
-                        Console.WriteLine();
-                        Console.WriteLine("Options:");
-                        Console.Write("    -?, -h, --help  ");
-                        Console.ForegroundColor = helpTextColor;
-                        Console.WriteLine("Show help and usage information");
-                        Console.ForegroundColor = consoleColor;
-                        Console.WriteLine();
+                        {
+                            var consoleColor = Console.ForegroundColor;
+                            Console.WriteLine("Consolo.TestSource");
+                            Console.WriteLine();
+                            Console.ForegroundColor = ConsoleColor.Yellow;
+                            Console.WriteLine("throw");
+                            Console.ForegroundColor = consoleColor;
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine();
+                            Console.ForegroundColor = consoleColor;
+                            Console.WriteLine("Usage:");
+                            Console.WriteLine($"    fancy throw [options]");
+                            Console.WriteLine();
+                            Console.WriteLine("Options:");
+                            Console.Write("    -?, -h, --help  ");
+                            Console.ForegroundColor = ConsoleColor.Green;
+                            Console.WriteLine("Show help and usage information");
+                            Console.ForegroundColor = consoleColor;
+                            Console.WriteLine();
+                        }
                         return exitCode;
                     }
                     if (!isHelp)
@@ -206,37 +206,36 @@ namespace Consolo.TestSource.g
                         if (args.Length == 1)
                         {
                             exitCode = 1;
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.Error.WriteLine($"Missing command after: " + string.Join(" ", args, 0, args.Length - 0) + "");
-                            Console.ForegroundColor = consoleColor;
+                            WriteErrorLine($"Missing command after: " + string.Join(" ", args, 0, args.Length - 0) + "");
                         }
                         else
                         {
                             exitCode = 1;
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.Error.WriteLine($"Unknown command: " + string.Join(" ", args, 1, args.Length - 1) + "");
-                            Console.ForegroundColor = consoleColor;
+                            WriteErrorLine($"Unknown command: " + string.Join(" ", args, 1, args.Length - 1) + "");
                         }
                     }
 
-                    Console.WriteLine("Consolo.TestSource");
-                    Console.WriteLine();
-                    Console.ForegroundColor = commandNameColor;
-                    Console.WriteLine("fancy");
-                    Console.ForegroundColor = consoleColor;
-                    Console.WriteLine("Commands:");
-                    Console.Write("    table  ");
-                    Console.ForegroundColor = helpTextColor;
-                    Console.WriteLine("  ");
-                    Console.ForegroundColor = consoleColor;
-                    Console.Write("    choice ");
-                    Console.ForegroundColor = helpTextColor;
-                    Console.WriteLine("  ");
-                    Console.ForegroundColor = consoleColor;
-                    Console.Write("    throw  ");
-                    Console.ForegroundColor = helpTextColor;
-                    Console.WriteLine("  ");
-                    Console.ForegroundColor = consoleColor;
+                    {
+                        var consoleColor = Console.ForegroundColor;
+                        Console.WriteLine("Consolo.TestSource");
+                        Console.WriteLine();
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        Console.WriteLine("fancy");
+                        Console.ForegroundColor = consoleColor;
+                        Console.WriteLine("Commands:");
+                        Console.Write("    table  ");
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("  ");
+                        Console.ForegroundColor = consoleColor;
+                        Console.Write("    choice ");
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("  ");
+                        Console.ForegroundColor = consoleColor;
+                        Console.Write("    throw  ");
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("  ");
+                        Console.ForegroundColor = consoleColor;
+                    }
                     return exitCode;
                 }
                 if (args.Length >= 1 && args[0] == "--version")
@@ -249,9 +248,7 @@ namespace Consolo.TestSource.g
                         if (unclaimedArgs.Any)
                         {
                             exitCode = 1;
-                            Console.ForegroundColor = ConsoleColor.Red;
-                            Console.Error.WriteLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
-                            Console.ForegroundColor = consoleColor;
+                            WriteErrorLine($"Unrecognised args: " + unclaimedArgs.Describe(args) + "");
                             processingError = true;
                         }
 
@@ -262,24 +259,27 @@ namespace Consolo.TestSource.g
                         }
                     }
 
-                    Console.WriteLine("Consolo.TestSource");
-                    Console.WriteLine();
-                    Console.ForegroundColor = commandNameColor;
-                    Console.WriteLine("--version");
-                    Console.ForegroundColor = consoleColor;
-                    Console.ForegroundColor = helpTextColor;
-                    Console.WriteLine("    Prints the version of the application");
-                    Console.WriteLine();
-                    Console.ForegroundColor = consoleColor;
-                    Console.WriteLine("Usage:");
-                    Console.WriteLine($"    --version [options]");
-                    Console.WriteLine();
-                    Console.WriteLine("Options:");
-                    Console.Write("    -?, -h, --help  ");
-                    Console.ForegroundColor = helpTextColor;
-                    Console.WriteLine("Show help and usage information");
-                    Console.ForegroundColor = consoleColor;
-                    Console.WriteLine();
+                    {
+                        var consoleColor = Console.ForegroundColor;
+                        Console.WriteLine("Consolo.TestSource");
+                        Console.WriteLine();
+                        Console.ForegroundColor = ConsoleColor.Yellow;
+                        Console.WriteLine("--version");
+                        Console.ForegroundColor = consoleColor;
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("    Prints the version of the application");
+                        Console.WriteLine();
+                        Console.ForegroundColor = consoleColor;
+                        Console.WriteLine("Usage:");
+                        Console.WriteLine($"    --version [options]");
+                        Console.WriteLine();
+                        Console.WriteLine("Options:");
+                        Console.Write("    -?, -h, --help  ");
+                        Console.ForegroundColor = ConsoleColor.Green;
+                        Console.WriteLine("Show help and usage information");
+                        Console.ForegroundColor = consoleColor;
+                        Console.WriteLine();
+                    }
                     return exitCode;
                 }
                 if (!isHelp)
@@ -287,25 +287,24 @@ namespace Consolo.TestSource.g
                     if (args.Length == 0)
                     {
                         exitCode = 1;
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.Error.WriteLine($"Missing command");
-                        Console.ForegroundColor = consoleColor;
+                        WriteErrorLine($"Missing command");
                     }
                     else
                     {
                         exitCode = 1;
-                        Console.ForegroundColor = ConsoleColor.Red;
-                        Console.Error.WriteLine($"Unknown command: " + string.Join(" ", args, 0, args.Length - 0) + "");
-                        Console.ForegroundColor = consoleColor;
+                        WriteErrorLine($"Unknown command: " + string.Join(" ", args, 0, args.Length - 0) + "");
                     }
                 }
 
-                Console.WriteLine("Consolo.TestSource");
-                Console.WriteLine("Commands:");
-                Console.Write("    fancy ..  ");
-                Console.ForegroundColor = helpTextColor;
-                Console.WriteLine("  ");
-                Console.ForegroundColor = consoleColor;
+                {
+                    var consoleColor = Console.ForegroundColor;
+                    Console.WriteLine("Consolo.TestSource");
+                    Console.WriteLine("Commands:");
+                    Console.Write("    fancy ..  ");
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("  ");
+                    Console.ForegroundColor = consoleColor;
+                }
                 return exitCode;
             }
         }
@@ -532,6 +531,14 @@ namespace Consolo.TestSource.g
         {
             return (optionName.Length == nameLength && string.CompareOrdinal(arg, 0, optionName, 0, nameLength) == 0)
                 || (optionAlias.Length > 0 && optionAlias.Length == nameLength && string.CompareOrdinal(arg, 0, optionAlias, 0, nameLength) == 0);
+        }
+
+        static void WriteErrorLine(string message)
+        {
+            var consoleColor = Console.ForegroundColor;
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.Error.WriteLine(message);
+            Console.ForegroundColor = consoleColor;
         }
         
         #pragma warning restore CS8321
