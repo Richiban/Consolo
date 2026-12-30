@@ -207,9 +207,16 @@ static class ParameterModelBuilder
             return "null";
         }
 
-        if (parameterSymbol.Type.TypeKind == TypeKind.Enum)
+        if (value is bool boolValue)
         {
-            var enumMember = parameterSymbol.Type
+            return boolValue ? "true" : "false";
+        }
+
+        var underlyingType = parameterSymbol.Type.UnwrapNullableValueType();
+
+        if (underlyingType.TypeKind == TypeKind.Enum)
+        {
+            var enumMember = underlyingType
                 .GetMembers()
                 .OfType<IFieldSymbol>()
                 .FirstOrDefault(member =>

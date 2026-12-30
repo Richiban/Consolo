@@ -5,6 +5,22 @@ namespace Consolo;
 
 public static class TypeSymbolExtensions
 {
+    public static bool IsNullableValueType(this ITypeSymbol typeSymbol) =>
+        typeSymbol is INamedTypeSymbol
+        {
+            OriginalDefinition.SpecialType: SpecialType.System_Nullable_T,
+            TypeArguments.Length: 1
+        };
+
+    public static ITypeSymbol UnwrapNullableValueType(this ITypeSymbol typeSymbol) =>
+        typeSymbol is INamedTypeSymbol
+        {
+            OriginalDefinition.SpecialType: SpecialType.System_Nullable_T,
+            TypeArguments.Length: 1
+        } nullableType
+            ? nullableType.TypeArguments[0]
+            : typeSymbol;
+
     public static bool HasConstructorWithSingleStringParameter(this ITypeSymbol typeSymbol)
     {
         if (typeSymbol is not INamedTypeSymbol namedTypeSymbol)

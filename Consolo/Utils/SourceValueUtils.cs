@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Text;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.CodeAnalysis;
@@ -7,17 +8,46 @@ namespace Consolo;
 
 public static class SourceValueUtils
 {
-    public static string SourceValue(object? value, ITypeSymbol typeSymbol) =>
-        value switch
+    public static string SourceValue(object? value, ITypeSymbol typeSymbol)
+    {
+        var isNullableValueType = typeSymbol.IsNullableValueType();
+        var underlyingType = typeSymbol.UnwrapNullableValueType();
+        var declaredTypeName = isNullableValueType
+            ? $"{underlyingType.GetFullyQualifiedName()}?"
+            : typeSymbol.GetFullyQualifiedName();
+
+        if (value is null)
         {
-            null => $"default({typeSymbol.GetFullyQualifiedName()})",
+            return $"default({declaredTypeName})";
+        }
+
+        if (underlyingType.TypeKind == TypeKind.Enum)
+        {
+            var rawValue = Convert.ToString(value, CultureInfo.InvariantCulture);
+            return $"({declaredTypeName}){rawValue}";
+        }
+
+        var literal = value switch
+        {
             string s => $"\"{EscapeCSharpString(s)}\"",
             bool b => b ? "true" : "false",
-            char c => $"'{c}'",
-            int i when typeSymbol.TypeKind == TypeKind.Enum => $"({typeSymbol.GetFullyQualifiedName()}){value}",
-            int i => i.ToString(),
-            _ => throw new InvalidOperationException($"Unsupported parameter symbol: {typeSymbol.GetFullyQualifiedName()}"),
+            char c => c == '\'' ? "'\\''" : $"'{EscapeCSharpString(c.ToString())}'",
+            float f => $"{f.ToString("R", CultureInfo.InvariantCulture)}f",
+            double d => $"{d.ToString("R", CultureInfo.InvariantCulture)}d",
+            decimal m => $"{m.ToString(CultureInfo.InvariantCulture)}m",
+            long l => $"{l.ToString(CultureInfo.InvariantCulture)}L",
+            ulong ul => $"{ul.ToString(CultureInfo.InvariantCulture)}UL",
+            uint ui => $"{ui.ToString(CultureInfo.InvariantCulture)}U",
+            short or ushort or byte or sbyte =>
+                $"({underlyingType.GetFullyQualifiedName()}){Convert.ToString(value, CultureInfo.InvariantCulture)}",
+            int i => i.ToString(CultureInfo.InvariantCulture),
+            _ => throw new InvalidOperationException($"Unsupported parameter symbol: {declaredTypeName}"),
         };
+
+        return isNullableValueType
+            ? $"({declaredTypeName}){literal}"
+            : literal;
+    }
 
     internal static string EscapeCSharpString(string str)
     {

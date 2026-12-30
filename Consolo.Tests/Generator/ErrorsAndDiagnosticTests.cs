@@ -393,4 +393,53 @@ internal class ErrorsAndDiagnosticsTests : GeneratorTests
 
         errors.ShouldHaveSingleItem().Id.ShouldBe("Consolo0017");
     }
+
+    [Test]
+    public void NullableValueTypeArgumentsCompileAndExecuteCorrectly()
+    {
+        var source = """
+                     using System;
+                     using Consolo;
+
+                     namespace NullableTests;
+
+                     public enum Mode { Fast, Safe }
+
+                     public static class Commands
+                     {
+                         public static string Result = "";
+
+                         [Consolo]
+                         public static void Run(
+                             int? count = null,
+                             int? limit = 5,
+                             double? ratio = 1.5,
+                             bool? enabled = null,
+                             Mode? mode = null,
+                             Mode? fallback = Mode.Safe,
+                             Guid? id = null)
+                         {
+                             Result = $"{count?.ToString() ?? "null"}|{limit}|{ratio}|{enabled?.ToString() ?? "null"}|{mode?.ToString() ?? "null"}|{fallback}|{id?.ToString() ?? "null"}";
+                         }
+                     }
+                     """;
+
+        var (compilation, diagnostics) = RunGenerator(source);
+        diagnostics.WarningsAndErrors().ShouldBeEmpty();
+
+        using var stream = new System.IO.MemoryStream();
+        var emitResult = compilation.Emit(stream);
+        emitResult.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
+
+        var assembly = System.Reflection.Assembly.Load(stream.ToArray());
+        var main = assembly.GetType("Consolo.TestSource.g.Program")!.GetMethod("Main")!;
+        var resultField = assembly.GetType("NullableTests.Commands")!.GetField("Result")!;
+
+        ((int)main.Invoke(null, [new[] { "run" }])!).ShouldBe(0);
+        ((string)resultField.GetValue(null)!).ShouldBe("null|5|1.5|null|null|Safe|null");
+
+        var guid = "d2719b1e-1d2b-4f88-9b0c-123456789abc";
+        ((int)main.Invoke(null, [new[] { "run", "--count", "42", "--limit=10", "--ratio", "2.25", "--enabled", "true", "--mode", "fast", $"--id={guid}" }])!).ShouldBe(0);
+        ((string)resultField.GetValue(null)!).ShouldBe($"42|10|2.25|True|Fast|Safe|{guid}");
+    }
 }

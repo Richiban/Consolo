@@ -10,17 +10,18 @@ static class TypeModelBuilder
     public static ResultWithDiagnostics<TypeModel> GetTypeModel(ITypeSymbol typeSymbol)
     {
         var diagnostics = new List<DiagnosticModel>();
+        var underlyingType = typeSymbol.UnwrapNullableValueType();
 
         return new(
             new TypeModel(
-                Name: typeSymbol.Name,
-                FullyQualifiedName: typeSymbol.GetFullyQualifiedName(),
-                SpecialType: typeSymbol.SpecialType,
-                TypeKind: typeSymbol.TypeKind,
-                HasParseMethod: typeSymbol.HasParseMethod(),
-                HasCastFromString: typeSymbol.HasCastFromString(),
-                HasConstructorWithSingleStringParameter: typeSymbol.HasConstructorWithSingleStringParameter(),
-                AllowedValues: GetEnumValues(typeSymbol, diagnostics)
+                Name: underlyingType.Name,
+                FullyQualifiedName: underlyingType.GetFullyQualifiedName(),
+                SpecialType: underlyingType.SpecialType,
+                TypeKind: underlyingType.TypeKind,
+                HasParseMethod: underlyingType.HasParseMethod(),
+                HasCastFromString: underlyingType.HasCastFromString(),
+                HasConstructorWithSingleStringParameter: underlyingType.HasConstructorWithSingleStringParameter(),
+                AllowedValues: GetEnumValues(underlyingType, diagnostics)
             ), 
             diagnostics);
     }
